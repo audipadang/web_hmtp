@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HMTP PEP Bandung</title>
+  <meta name="description" content="Himpunan Mahasiswa Teknologi Pertambangan PEP Bandung" />
+  <link rel="icon" type="image/png" href="logo.png" />
+  <link rel="apple-touch-icon" href="logo.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            base: '#0B0D12',
+            panel: '#131722',
+            panel2: '#181D2A',
+            line: '#23293A',
+            mining: '#F59E0B',
+            miningSoft: '#FBBF24'
+          },
+          fontFamily: {
+            sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+          },
+          boxShadow: {
+            glow: '0 0 0 1px rgba(245,158,11,.18), 0 10px 30px rgba(0,0,0,.35)'
+          }
+        }
+      }
+    }
+  </script>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="min-h-screen font-sans text-slate-200 antialiased" x-data="spaApp()" x-init="init()">
+  <div class="grid-overlay pointer-events-none fixed inset-0 -z-10"></div>
+
+  <header class="sticky top-0 z-50 border-b border-line/70 bg-base/55 backdrop-blur-xl backdrop-saturate-150 supports-[backdrop-filter]:bg-base/45">
+    <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#/beranda" @click.prevent="navigate('beranda')" class="group flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-mining/35 bg-panel/80 shadow-glow ring-1 ring-white/5">
+          <img src="logo.png" alt="Logo HMTP PEP Bandung" class="h-full w-full object-contain p-0.5" />
+        </div>
+        <div class="leading-tight">
+          <div class="text-sm font-semibold tracking-wide text-white transition group-hover:text-miningSoft">HMTP PEP Bandung</div>
+          <div class="hidden text-[11px] text-slate-400 sm:block">Himpunan Mahasiswa Teknologi Pertambangan</div>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-1 md:flex" aria-label="Navigasi utama">
+        <template x-for="item in navItems" :key="item.key || item.route">
+          <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false">
+            <template x-if="!item.children">
+              <a
+                :href="'#/' + item.route"
+                @click.prevent="navigate(item.route)"
+                class="inline-flex items-center rounded-md px-3 py-2 text-sm font-medium transition"
+                :class="isActive(item) ? 'bg-panel2/90 text-mining ring-1 ring-mining/25' : 'text-slate-300 hover:bg-panel/70 hover:text-white'"
+                x-text="item.label"
+              ></a>
+            </template>
+            <template x-if="item.children">
+              <div>
+                <button
+                  type="button"
+                  @click="open = !open; if (!open) navigate(item.route)"
+                  @focus="open = true"
+                  @keydown.escape.window="open = false"
+                  class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition"
+                  :class="isActive(item) ? 'bg-panel2/90 text-mining ring-1 ring-mining/25' : 'text-slate-300 hover:bg-panel/70 hover:text-white'"
+                  :aria-expanded="open.toString()"
+                  aria-haspopup="true"
+                >
+                  <span x-text="item.label"></span>
+                  <i data-lucide="chevron-down" class="h-4 w-4 transition-transform duration-300 ease-out" :class="open ? 'rotate-180 text-mining' : ''"></i>
+                </button>
+                <div
+                  x-show="open"
+                  x-cloak
+                  x-transition:enter="transition ease-out duration-200"
+                  x-transition:enter-start="opacity-0 -translate-y-1"
+                  x-transition:enter-end="opacity-100 translate-y-0"
+                  x-transition:leave="transition ease-in duration-150"
+                  x-transition:leave-start="opacity-100 translate-y-0"
+                  x-transition:leave-end="opacity-0 -translate-y-1"
+                  @blur.capture="if (!$el.contains($event.relatedTarget)) open = false"
+                  class="absolute left-0 top-full z-50 mt-2 min-w-[14rem] rounded-xl border border-line/80 bg-panel/80 p-1.5 shadow-glow ring-1 ring-white/5 backdrop-blur-xl"
+                >
+                  <template x-for="child in item.children" :key="child.route">
+                    <a
+                      :href="'#/' + child.route"
+                      @click.prevent="navigate(child.route); open = false"
+                      class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition"
+                      :class="current === child.route ? 'bg-mining/10 text-mining' : 'text-slate-300 hover:bg-base/60 hover:text-white'"
+                    >
+                      <i :data-lucide="child.icon || 'dot'" class="h-4 w-4 text-mining/80"></i>
+                      <span x-text="child.label"></span>
+                    </a>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+      </nav>
+
+      <button @click="mobileOpen = !mobileOpen" class="inline-flex items-center justify-center rounded-md border border-line/80 bg-panel/70 p-2 text-slate-200 backdrop-blur md:hidden" :aria-expanded="mobileOpen.toString()" aria-label="Buka menu navigasi">
+        <i :data-lucide="mobileOpen ? 'x' : 'menu'" class="h-5 w-5"></i>
+      </button>
+    </div>
+
+    <div x-show="mobileOpen" x-cloak x-transition class="border-t border-line/70 bg-base/75 backdrop-blur-xl md:hidden">
+      <nav class="mx-auto grid max-w-7xl gap-1 px-4 py-3 sm:px-6" aria-label="Navigasi seluler">
+        <template x-for="item in navItems" :key="'m-' + (item.key || item.route)">
+          <div>
+            <template x-if="!item.children">
+              <a
+                :href="'#/' + item.route"
+                @click.prevent="navigate(item.route); mobileOpen = false"
+                class="block rounded-lg px-3 py-2.5 text-sm font-medium transition"
+                :class="isActive(item) ? 'bg-panel2/90 text-mining ring-1 ring-mining/25' : 'text-slate-300 hover:bg-panel/70 hover:text-white'"
+                x-text="item.label"
+              ></a>
+            </template>
+            <template x-if="item.children">
+              <div x-data="{ sub: false }" class="rounded-lg border border-line/50 bg-panel/30">
+                <button
+                  type="button"
+                  @click="sub = !sub"
+                  class="flex w-full items-center justify-between px-3 py-2.5 text-sm font-medium transition"
+                  :class="isActive(item) ? 'text-mining' : 'text-slate-300 hover:text-white'"
+                  :aria-expanded="sub.toString()"
+                >
+                  <span x-text="item.label"></span>
+                  <i data-lucide="chevron-down" class="h-4 w-4 transition-transform duration-300" :class="sub ? 'rotate-180 text-mining' : ''"></i>
+                </button>
+                <div x-show="sub" x-cloak x-transition class="space-y-1 border-t border-line/50 px-2 py-2">
+                  <template x-for="child in item.children" :key="'ms-' + child.route">
+                    <a
+                      :href="'#/' + child.route"
+                      @click.prevent="navigate(child.route); mobileOpen = false"
+                      class="flex items-center gap-2 rounded-md px-3 py-2 text-sm transition"
+                      :class="current === child.route ? 'bg-mining/10 text-mining' : 'text-slate-400 hover:bg-base/50 hover:text-slate-100'"
+                    >
+                      <i :data-lucide="child.icon || 'dot'" class="h-4 w-4 text-mining/80"></i>
+                      <span x-text="child.label"></span>
+                    </a>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+        </template>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Beranda -->
+    <section x-show="current === 'beranda'" x-cloak class="page-enter space-y-14 sm:space-y-16">
+      <!-- Hero -->
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-25" style="background-image:radial-gradient(circle at 20% 20%, rgba(245,158,11,.35), transparent 28%), radial-gradient(circle at 80% 30%, rgba(148,163,184,.18), transparent 24%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,auto,34px 34px,34px 34px"></div>
+        <div class="absolute inset-0 bg-gradient-to-t from-base via-base/70 to-base/30"></div>
+        <div class="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:py-24 text-center">
+          <div class="mx-auto mb-3 flex h-20 w-20 sm:h-28 sm:w-28 lg:h-36 lg:w-36 items-center justify-center rounded-xl border border-line/80 bg-panel/30 overflow-hidden">
+            <img src="logo.png" alt="Logo HMTP PEP Bandung" class="h-full w-full object-cover" />
+          </div>
+          <div class="max-w-2xl mx-auto">
+            <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-mining/25 bg-base/55 px-3 py-1 text-xs font-medium text-miningSoft backdrop-blur">
+              <i data-lucide="hard-hat" class="h-3.5 w-3.5"></i>
+              <span>Himpunan Mahasiswa Teknologi Pertambangan</span>
+            </div>
+            <h1 class="text-4xl font-extrabold uppercase tracking-tight text-white sm:text-5xl lg:text-6xl">
+              HMTP PEP BANDUNG
+            </h1>
+            <p class="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base mx-auto">
+              Wadah kolaborasi, pengembangan keilmuan, kepemimpinan, dan kontribusi mahasiswa pertambangan yang adaptif, profesional, dan berorientasi pada keselamatan serta keberlanjutan.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tentang Kami -->
+      <section class="space-y-5">
+        <div>
+          <div class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-miningSoft">Tentang Kami</div>
+          <h2 class="text-2xl font-bold text-white sm:text-3xl">Profil Singkat HMTP</h2>
+        </div>
+        <div class="grid gap-5 lg:grid-cols-2 lg:items-stretch">
+          <article class="rounded-2xl border border-line bg-panel p-6 sm:p-7">
+            <p class="text-sm leading-7 text-slate-300">HMTP PEP Bandung merupakan himpunan mahasiswa yang menjadi ruang tumbuh bagi insan Teknologi Pertambangan. Kami mendorong pengembangan kompetensi teknis, kepemimpinan, jejaring profesional, serta kepedulian terhadap keselamatan kerja dan keberlanjutan.</p>
+            <p class="mt-4 text-sm leading-7 text-slate-300">Melalui program akademik, kegiatan lapangan, pelatihan, dan pengabdian, HMTP berupaya menjembatani pembelajaran kampus dengan kebutuhan industri serta kontribusi nyata kepada masyarakat.</p>
+            <a href="#/profil" @click.prevent="navigate('profil')" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-miningSoft transition hover:text-mining">
+              <span>Selengkapnya tentang profil</span>
+              <i data-lucide="arrow-right" class="h-4 w-4"></i>
+            </a>
+          </article>
+          <div class="relative overflow-hidden rounded-2xl border border-mining/20 bg-gradient-to-br from-panel2 to-base p-2 shadow-glow">
+            <div class="absolute -left-2 -top-2 h-10 w-10 border-l-2 border-t-2 border-mining/50"></div>
+            <div class="absolute -bottom-2 -right-2 h-10 w-10 border-b-2 border-r-2 border-mining/50"></div>
+            <div class="flex aspect-[16/10] h-full min-h-[240px] items-center justify-center overflow-hidden rounded-xl border border-line bg-base/60 p-6">
+              <img src="foto1.jpeg" alt="Foto kegiatan mahasiswa HMTP" class="max-h-full w-auto max-w-full object-contain" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ragam Acara -->
+      <section class="space-y-5">
+        <h2 class="text-2xl font-extrabold text-white sm:text-3xl">Ragam Acara</h2>
+        <div class="grid gap-4 md:grid-cols-2">
+          <template x-for="ev in homeEvents" :key="ev.title">
+            <article
+              role="button"
+              tabindex="0"
+              @click="openEvent(ev)"
+              @keydown.enter.prevent="openEvent(ev)"
+              @keydown.space.prevent="openEvent(ev)"
+              class="group relative flex min-h-[250px] cursor-pointer flex-col overflow-hidden rounded-2xl border border-line/70 bg-gradient-to-r from-red-700 via-orange-600 to-amber-500 p-5 shadow-glow transition duration-300 hover:-translate-y-0.5 hover:border-mining/40 hover:shadow-[0_18px_40px_rgba(245,158,11,.12)] focus:outline-none focus:ring-2 focus:ring-mining/60 sm:min-h-[280px] sm:p-6"
+            >
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,.18),transparent_35%),linear-gradient(to_top,rgba(11,13,18,.18),transparent_45%)]"></div>
+              <div class="relative flex flex-1 items-center justify-center px-2 text-center">
+                <h3 class="text-3xl font-extrabold italic tracking-wide text-white drop-shadow-[0_2px_12px_rgba(0,0,0,.35)] sm:text-4xl" style="font-family:Georgia,'Times New Roman',serif" x-text="ev.title"></h3>
+              </div>
+              <div class="relative mt-4 flex items-center justify-between gap-3 rounded-xl bg-white/95 px-4 py-3 shadow-lg ring-1 ring-black/5">
+                <span class="text-sm font-semibold text-slate-900 sm:text-base" x-text="ev.label || ev.title"></span>
+                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-800 transition duration-300 group-hover:scale-110 group-hover:border-mining group-hover:bg-mining group-hover:text-base group-focus:scale-110 group-focus:border-mining group-focus:bg-mining group-focus:text-base">
+                  <i data-lucide="arrow-up-right" class="h-4 w-4"></i>
+                </span>d
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+
+      <!-- Kegiatan & Artikel -->
+      <section class="space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <div class="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-miningSoft">Latest Update</div>
+            <h2 class="text-2xl font-bold text-white sm:text-3xl">Kegiatan & Artikel</h2>
+          </div>
+          <a href="#/updates" @click.prevent="navigate('updates')" class="inline-flex items-center gap-2 rounded-lg border border-mining/25 bg-mining/10 px-4 py-2 text-sm font-semibold text-miningSoft transition hover:bg-mining hover:text-base">
+            <span>Lihat Lainnya</span>
+            <i data-lucide="arrow-right" class="h-4 w-4"></i>
+          </a>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <template x-for="item in latestArticles" :key="item.title">
+            <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-mining/25">
+              <div class="relative flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-panel2 via-base to-mining/10">
+                <template x-if="item.image"><img :src="item.image" :alt="item.title" class="absolute inset-0 h-full w-full object-cover object-center" /></template>
+                <template x-if="!item.image"><i :data-lucide="item.icon" class="h-10 w-10 text-mining/45 transition group-hover:text-mining/70"></i></template>
+                <span class="absolute left-3 top-3 rounded-full border border-mining/25 bg-base/80 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-miningSoft backdrop-blur" x-text="item.badge"></span>
+              </div>
+              <div class="flex flex-1 flex-col p-5">
+                <h3 class="text-base font-semibold leading-snug text-white" x-text="item.title"></h3>
+                <p class="mt-2 flex-1 text-sm leading-6 text-slate-400" x-text="item.excerpt"></p>
+                <div class="mt-4 flex items-center gap-2 border-t border-line pt-4 text-xs text-slate-500">
+                  <i data-lucide="calendar" class="h-3.5 w-3.5 text-mining/80"></i>
+                  <span x-text="item.date"></span>
+                </div>
+              </div>
+            </article>
+          </template>
+        </div>
+      </section>
+    </section>
+
+    <!-- Profil / Identitas -->
+    <section x-show="current === 'profil' || current === 'identitas' || current === 'tentang'" x-cloak class="page-enter space-y-6">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 75% 30%, rgba(245,158,11,.28), transparent 30%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,34px 34px,34px 34px"></div>
+        <div class="absolute inset-0 bg-base/65"></div>
+        <div class="absolute inset-y-0 right-0 hidden w-2/5 items-center justify-center lg:flex">
+          <div class="mr-8 flex aspect-[4/3] w-full max-w-xs items-center justify-center overflow-hidden rounded-xl border border-line/70 bg-panel/20 p-4 backdrop-blur-sm">
+            <img src="logo.png" alt="Logo HMTP PEP Bandung" class="max-h-full w-auto max-w-full object-contain opacity-90" />
+          </div>
+        </div>
+        <div class="relative px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+          <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl lg:text-5xl">IDENTITAS</h1>
+          <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">Filosofi lambang, jaket himpunan, dan jati diri HMTP PEP Bandung.</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap justify-center gap-2" aria-label="Sub-halaman profil">
+        <template x-for="tab in profileTabs" :key="tab.route">
+          <a :href="'#/' + tab.route" @click.prevent="navigate(tab.route)" class="rounded-lg border px-3.5 py-2 text-sm font-medium transition" :class="current === tab.route || (tab.route==='identitas' && ['profil','tentang'].includes(current)) ? 'border-mining/35 bg-mining/10 text-mining' : 'border-line bg-panel/60 text-slate-400 hover:border-mining/20 hover:text-slate-200'" x-text="tab.label"></a>
+        </template>
+      </nav>
+
+      <div class="grid gap-4 lg:grid-cols-12">
+        <article class="self-start rounded-2xl border border-line bg-panel p-6 lg:col-span-5">
+          <div class="mb-4 flex items-center gap-2 text-mining">
+            <i data-lucide="shield" class="h-5 w-5"></i>
+            <h3 class="text-lg font-semibold text-white">Filosofi Lambang Himpunan</h3>
+          </div>
+          <div class="mb-5 flex items-center gap-4 rounded-xl border border-mining/20 bg-gradient-to-br from-base to-panel2 p-4">
+            <div class="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-mining/30 bg-panel p-1.5 shadow-glow">
+              <img src="logo.png" alt="Lambang HMTP PEP Bandung" class="h-full w-full object-contain" />
+            </div>
+            <div>
+              <div class="font-semibold text-white">Simbol HMTP</div>
+              <div class="text-xs text-slate-400">Garis, Gunung, Beliung, Sekop, K3, Jaringan, MINERVASTA</div>
+            </div>
+          </div>
+          <ul class="space-y-3 text-sm leading-6 text-slate-300">
+            <template x-for="item in emblemPhilosophy" :key="item.name">
+              <li class="flex gap-3">
+                <div class="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mining/20 bg-base">
+                  <i :data-lucide="item.icon" class="h-4 w-4 text-mining"></i>
+                </div>
+                <div><span class="font-semibold text-slate-100" x-text="item.name"></span><span class="text-slate-500"> — </span><span x-text="item.meaning"></span></div>
+              </li>
+            </template>
+          </ul>
+        </article>
+
+        <article class="rounded-2xl border border-line bg-panel p-6 lg:col-span-7">
+          <div class="mb-4 flex items-center gap-2 text-mining">
+            <i data-lucide="shirt" class="h-5 w-5"></i>
+            <h3 class="text-lg font-semibold text-white">Deskripsi Jaket Himpunan</h3>
+          </div>
+           <div class="space-y-4">
+                <div class="relative flex min-h-[220px] items-center justify-center overflow-hidden rounded-xl border border-mining/20 bg-gradient-to-br from-base via-panel2 to-mining/10">
+                  <img src="JAHIM.jpeg" alt="Visual PDH" class="h-full w-full object-contain p-4" />
+                </div>
+             <div class="sm:col-span-3">
+               <p class="text-sm leading-7 text-slate-300">jaket himpunan HMTP PEP Bandung menjadi identitas kebersamaan, disiplin, dan profesionalisme anggota. Desainnya mengangkat nuansa industrial pertambangan dengan aksen oranye sebagai penanda energi, keberanian, dan tanggung jawab.</p>
+                <div class="mt-2 space-y-1">
+                 <template x-for="row in pdhDetails" :key="row.label">
+                    <div class="flex gap-1 rounded-lg border border-line bg-base/35 px-3 py-1.5 text-sm">
+                      <span class="w-5 shrink-0 font-medium text-slate-200" x-text="row.label"></span>
+                     <span class="text-slate-400" x-text="row.value"></span>
+                   </div>
+                 </template>
+               </div>
+             </div>
+           </div>
+        </article>
+
+        <article class="rounded-2xl border border-mining/20 bg-gradient-to-r from-panel via-panel to-mining/5 p-6 lg:col-span-12">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-mining/30 bg-base">
+              <i data-lucide="history" class="h-6 w-6 text-mining"></i>
+            </div>
+            <div>
+              <h3 class="font-semibold text-white">Jati Diri Organisasi</h3>
+              <p class="mt-2 text-sm leading-7 text-slate-300">HMTP PEP Bandung adalah wadah kolaborasi mahasiswa Teknologi Pertambangan dalam pengembangan keilmuan, kepemimpinan, dan pengabdian. Setiap identitas visual dan atribut organisasi mencerminkan komitmen pada keselamatan kerja, integritas, serta kontribusi nyata bagi kampus, industri, dan masyarakat.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Visi & Misi -->
+    <section x-show="current === 'visi-misi'" x-cloak class="page-enter space-y-6">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 75% 30%, rgba(245,158,11,.28), transparent 30%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,34px 34px,34px 34px"></div>
+        <div class="absolute inset-0 bg-base/65"></div>
+        <div class="absolute inset-y-0 right-0 hidden w-2/5 items-center justify-center lg:flex">
+          <div class="mr-8 flex aspect-[4/3] w-full max-w-xs items-center justify-center overflow-hidden rounded-xl border border-line/70 bg-panel/20 p-4 backdrop-blur-sm">
+            <img src="logo.png" alt="Logo HMTP PEP Bandung" class="max-h-full w-auto max-w-full object-contain opacity-90" />
+          </div>
+        </div>
+        <div class="relative px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+          <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl lg:text-5xl">VISI DAN MISI</h1>
+          <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">Arah gerak dan komitmen organisasi HMTP PEP Bandung.</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap justify-center gap-2" aria-label="Sub-halaman profil">
+        <template x-for="tab in profileTabs" :key="'vm-'+tab.route">
+          <a :href="'#/' + tab.route" @click.prevent="navigate(tab.route)" class="rounded-lg border px-3.5 py-2 text-sm font-medium transition" :class="current === tab.route ? 'border-mining/35 bg-mining/10 text-mining' : 'border-line bg-panel/60 text-slate-400 hover:border-mining/20 hover:text-slate-200'" x-text="tab.label"></a>
+        </template>
+      </nav>
+
+      <div class="grid gap-4 lg:grid-cols-12">
+        <article class="relative overflow-hidden rounded-2xl border border-mining/25 bg-gradient-to-br from-panel via-panel2 to-mining/10 p-6 shadow-glow sm:p-8 lg:col-span-5">
+          <div class="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-mining/10 blur-2xl"></div>
+          <div class="relative">
+            <div class="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border border-mining/30 bg-base/80">
+              <i data-lucide="eye" class="h-6 w-6 text-mining"></i>
+            </div>
+            <div class="mb-1 text-xs font-semibold uppercase tracking-[0.2em] text-miningSoft">Visi</div>
+            <h3 class="text-xl font-bold text-white">Visi Organisasi</h3>
+            <p class="mt-4 border-l-2 border-mining/50 pl-4 text-sm leading-7 text-slate-200">Menjadikan HMTP PEP Bandung sebagai organisasi yang <span class="font-semibold text-miningSoft">berintegritas tinggi</span> melalui pemberdayaan potensi anggotanya dalam mewujudkan <span class="font-semibold text-miningSoft">kalibrasi progresi</span>.</p>
+          </div>
+        </article>
+
+        <article class="rounded-2xl border border-line bg-panel p-6 sm:p-8 lg:col-span-7">
+          <div class="mb-5 flex items-center gap-3">
+            <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-mining/25 bg-base">
+              <i data-lucide="flag" class="h-6 w-6 text-mining"></i>
+            </div>
+            <div>
+              <div class="text-xs font-semibold uppercase tracking-[0.2em] text-miningSoft">Misi</div>
+              <h3 class="text-xl font-bold text-white">Misi Organisasi</h3>
+            </div>
+          </div>
+          <ol class="space-y-3">
+            <template x-for="(misi, idx) in missions" :key="misi">
+              <li class="flex gap-3 rounded-xl border border-line bg-base/35 p-4">
+                <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mining/25 bg-mining/10 text-sm font-bold text-mining" x-text="idx + 1"></div>
+                <p class="text-sm leading-6 text-slate-300" x-text="misi"></p>
+              </li>
+            </template>
+          </ol>
+        </article>
+      </div>
+    </section>
+
+    <!-- Tujuan -->
+    <section x-show="current === 'tujuan'" x-cloak class="page-enter space-y-6">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 75% 30%, rgba(245,158,11,.28), transparent 30%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,34px 34px,34px 34px"></div>
+        <div class="absolute inset-0 bg-base/65"></div>
+        <div class="absolute inset-y-0 right-0 hidden w-2/5 items-center justify-center lg:flex">
+          <div class="mr-8 flex aspect-[4/3] w-full max-w-xs items-center justify-center overflow-hidden rounded-xl border border-line/70 bg-panel/20 p-4 backdrop-blur-sm">
+            <img src="logo.png" alt="Logo HMTP PEP Bandung" class="max-h-full w-auto max-w-full object-contain opacity-90" />
+          </div>
+        </div>
+        <div class="relative px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+          <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl lg:text-5xl">TUJUAN</h1>
+          <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">Sasaran strategis pengembangan HMTP PEP Bandung.</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap justify-center gap-2" aria-label="Sub-halaman profil">
+        <template x-for="tab in profileTabs" :key="'tj-'+tab.route">
+          <a :href="'#/' + tab.route" @click.prevent="navigate(tab.route)" class="rounded-lg border px-3.5 py-2 text-sm font-medium transition" :class="current === tab.route ? 'border-mining/35 bg-mining/10 text-mining' : 'border-line bg-panel/60 text-slate-400 hover:border-mining/20 hover:text-slate-200'" x-text="tab.label"></a>
+        </template>
+      </nav>
+
+      <article class="rounded-2xl border border-line bg-panel p-6 sm:p-8">
+        <div class="mb-6 flex items-center gap-3">
+          <div class="flex h-12 w-12 items-center justify-center rounded-xl border border-mining/25 bg-base">
+            <i data-lucide="target" class="h-6 w-6 text-mining"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Tujuan Organisasi</h3>
+            <p class="text-sm text-slate-400">Poin-poin tujuan HMTP PEP Bandung secara sistematis.</p>
+          </div>
+        </div>
+        <ol class="grid gap-3 md:grid-cols-2">
+          <template x-for="(goal, idx) in orgGoals" :key="goal">
+            <li class="flex gap-4 rounded-xl border border-line bg-base/35 p-4 transition hover:border-mining/20">
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-mining/25 bg-mining/10 text-sm font-bold text-mining" x-text="String(idx + 1).padStart(2,'0')"></div>
+              <p class="text-sm leading-6 text-slate-300" x-text="goal"></p>
+            </li>
+          </template>
+        </ol>
+      </article>
+    </section>
+
+    <!-- Struktur Kepengurusan -->
+    <section x-show="current === 'struktur-kepengurusan' || current === 'struktur'" x-cloak class="page-enter space-y-8">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 75% 30%, rgba(245,158,11,.28), transparent 30%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,34px 34px,34px 34px"></div>
+         <div class="absolute inset-0 bg-base/65"></div>
+         <div class="relative px-6 py-14 text-center sm:px-10 sm:py-16">
+           <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+           <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl lg:text-5xl">STRUKTUR KEPENGURUSAN</h1>
+          <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">Badan Pengurus Harian dan departemen HMTP PEP Bandung.</p>
+        </div>
+      </div>
+      <nav class="flex flex-wrap justify-center gap-2" aria-label="Sub-halaman profil">
+        <template x-for="tab in profileTabs" :key="'st-'+tab.route">
+          <a :href="'#/' + tab.route" @click.prevent="navigate(tab.route)" class="rounded-lg border px-3.5 py-2 text-sm font-medium transition" :class="(current === tab.route || (tab.route==='struktur-kepengurusan' && current==='struktur')) ? 'border-mining/35 bg-mining/10 text-mining' : 'border-line bg-panel/60 text-slate-400 hover:border-mining/20 hover:text-slate-200'" x-text="tab.label"></a>
+        </template>
+      </nav>
+
+      <div>
+        <div class="mb-5 flex items-center gap-3">
+          <div class="h-px flex-1 bg-line"></div>
+          <h3 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-200">Badan Pengurus Harian (BPH)</h3>
+          <div class="h-px flex-1 bg-line"></div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <template x-for="person in bph.slice(0,3)" :key="person.role">
+            <article class="group overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-mining/25 hover:shadow-glow">
+               <div class="relative mx-4 mt-4 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-xl border border-mining/20 bg-gradient-to-br from-panel2 to-base">
+                 <template x-if="person.image"><img :src="person.image" :alt="person.role" class="h-full w-full object-cover" /></template>
+                 <template x-if="!person.image"><div class="relative text-center"><div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-mining/20 bg-base/80"><i data-lucide="user-round" class="h-10 w-10 text-slate-500"></i></div></div></template>
+               </div>
+              <div class="p-4 text-center">
+                 <div class="inline-flex rounded-full border border-mining/25 bg-mining/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mining" x-text="person.role"></div>
+                 <p class="mt-1 text-xs leading-5 text-slate-400" x-text="person.desc"></p>
+              </div>
+            </article>
+          </template>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <template x-for="person in bph.slice(3)" :key="person.role">
+            <article class="group overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-mining/25 hover:shadow-glow">
+               <div class="relative mx-4 mt-4 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-xl border border-mining/20 bg-gradient-to-br from-panel2 to-base">
+                 <template x-if="person.image"><img :src="person.image" :alt="person.role" class="h-full w-full object-cover" /></template>
+                 <template x-if="!person.image"><div class="relative text-center"><div class="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-mining/20 bg-base/80"><i data-lucide="user-round" class="h-10 w-10 text-slate-500"></i></div></div></template>
+               </div>
+              <div class="p-4 text-center">
+                 <div class="inline-flex rounded-full border border-mining/25 bg-mining/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mining" x-text="person.role"></div>
+                 <p class="mt-1 text-xs leading-5 text-slate-400" x-text="person.desc"></p>
+              </div>
+            </article>
+          </template>
+        </div>
+      </div>
+
+      <div class="space-y-8">
+        <div class="flex items-center gap-3">
+          <div class="h-px flex-1 bg-line"></div>
+          <h3 class="text-sm font-semibold uppercase tracking-[0.2em] text-slate-200">Departemen</h3>
+          <div class="h-px flex-1 bg-line"></div>
+        </div>
+        <template x-for="dept in departments" :key="dept.name">
+          <article class="rounded-2xl border border-line bg-panel/60 p-5 sm:p-6">
+            <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div class="flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl border border-mining/20 bg-base">
+                  <i :data-lucide="dept.icon" class="h-5 w-5 text-mining"></i>
+                </div>
+                <div>
+                  <h4 class="text-lg font-bold text-white" x-text="dept.name"></h4>
+                  <p class="text-xs text-slate-400" x-text="dept.focus"></p>
+                </div>
+              </div>
+            </div>
+             <div class="flex flex-wrap justify-center gap-3">
+               <template x-for="member in dept.members" :key="dept.name + member.role">
+                 <div class="w-44 overflow-hidden rounded-xl border border-line bg-base/35 transition hover:border-mining/20">
+                   <div class="relative aspect-[4/5] overflow-hidden bg-panel">
+                     <template x-if="member.image"><img :src="member.image" :alt="member.role" class="h-full w-full object-cover object-center" /></template>
+                     <template x-if="!member.image"><div class="flex h-full w-full items-center justify-center"><i data-lucide="user-round" class="h-10 w-10 text-slate-500"></i></div></template>
+                   </div>
+                   <div class="p-3">
+                     <div class="text-[11px] font-semibold uppercase tracking-wide text-mining" x-text="member.role"></div>
+                   </div>
+                 </div>
+               </template>
+             </div>
+          </article>
+        </template>
+      </div>
+    </section>
+
+    <!-- Sejarah -->
+    <section x-show="current === 'sejarah'" x-cloak class="page-enter space-y-8">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 75% 30%, rgba(245,158,11,.28), transparent 30%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,34px 34px,34px 34px"></div>
+        <div class="absolute inset-0 bg-base/65"></div>
+        <div class="relative px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+          <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl lg:text-5xl">SEJARAH</h1>
+          <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">Logo, visi, dan misi kabinet-kabinet sebelumnya HMTP PEP Bandung.</p>
+        </div>
+      </div>
+
+      <nav class="flex flex-wrap justify-center gap-2" aria-label="Sub-halaman profil">
+        <template x-for="tab in profileTabs" :key="'sj-'+tab.route">
+          <a :href="'#/' + tab.route" @click.prevent="navigate(tab.route)" class="rounded-lg border px-3.5 py-2 text-sm font-medium transition" :class="current === tab.route || (tab.route==='sejarah' && current.indexOf('sejarah/')===0) ? 'border-mining/35 bg-mining/10 text-mining' : 'border-line bg-panel/60 text-slate-400 hover:border-mining/20 hover:text-slate-200'" x-text="tab.label"></a>
+        </template>
+      </nav>
+
+      <article class="rounded-2xl border border-line bg-panel p-6 sm:p-8">
+        <div class="mb-2 flex items-center gap-3">
+          <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-mining/25 bg-base">
+            <i data-lucide="history" class="h-6 w-6 text-mining"></i>
+          </div>
+          <h2 class="text-xl font-bold text-white sm:text-2xl">Sejarah dan Jejak Perjalanan Himpunan</h2>
+        </div>
+        <p class="text-sm leading-7 text-slate-400">Perjalanan himpunan ini berkembang secara bertahap dari tiap angkatan.</p>
+
+        <div class="relative mt-6">
+          <div class="absolute bottom-2 left-[15px] top-2 w-px bg-line"></div>
+          <div class="space-y-6">
+            <template x-for="(item, idx) in historyTimeline" :key="item.label">
+              <div class="relative flex gap-4">
+                <div class="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-mining/30 bg-base text-xs font-bold text-mining shadow-glow" x-text="idx + 1"></div>
+                <div class="min-w-0 flex-1 pb-1">
+                  <span class="inline-flex rounded-full border border-mining/25 bg-mining/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mining" x-text="item.label"></span>
+                  <p class="mt-2 text-sm leading-7 text-slate-300" x-text="item.text"></p>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <p class="mt-6 border-t border-line pt-5 text-sm leading-7 text-slate-300">Secara keseluruhan, perjalanan himpunan ini menunjukkan perkembangan dari yang awalnya sederhana sampai menjadi organisasi yang lebih terstruktur. Kontribusinya juga terasa dalam membangun solidaritas mahasiswa, meningkatkan kualitas kaderisasi, serta menciptakan sistem organisasi yang terus berkembang mengikuti kebutuhan anggotanya.</p>
+      </article>
+
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <template x-for="cabinet in previousCabinets" :key="cabinet.slug">
+          <article class="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-mining/25 hover:shadow-glow" role="button" tabindex="0" @click.prevent="navigate('sejarah/' + cabinet.slug)" @keydown.enter.prevent="navigate('sejarah/' + cabinet.slug)">
+            <div class="relative flex aspect-square items-center justify-center overflow-hidden border-b border-line bg-gradient-to-br from-panel2 to-base">
+              <template x-if="cabinet.logo"><img :src="cabinet.logo" :alt="'Logo ' + cabinet.name" class="h-full w-full object-cover" /></template>
+              <template x-if="!cabinet.logo">
+                <div class="mx-auto h-20 w-20 items-center justify-center rounded-2xl bg-[#111111]"></div>
+              </template>
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+              <span x-show="cabinet.period" class="inline-flex self-start items-center gap-1.5 rounded-full border border-mining/25 bg-mining/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mining"><i data-lucide="calendar-days" class="h-3.5 w-3.5"></i><span x-text="cabinet.period"></span></span>
+              <h3 class="mt-3 text-lg font-bold text-white transition group-hover:text-miningSoft" x-text="cabinet.label || cabinet.name"></h3>
+              <p x-show="cabinet.vision" class="mt-2 line-clamp-3 flex-1 text-sm leading-6 text-slate-400" x-text="cabinet.vision"></p>
+              <span class="mt-4 inline-flex items-center gap-2 self-start rounded-lg border border-mining/25 bg-mining/10 px-3.5 py-2 text-sm font-semibold text-miningSoft transition group-hover:bg-mining group-hover:text-base">
+                <span>Lihat Visi &amp; Misi</span>
+                <i data-lucide="arrow-right" class="h-4 w-4"></i>
+              </span>
+            </div>
+          </article>
+        </template>
+      </div>
+
+      <div x-show="!previousCabinets.length" class="rounded-2xl border border-dashed border-line bg-panel p-10 text-center">
+        <i data-lucide="history" class="mx-auto h-10 w-10 text-slate-600"></i>
+        <p class="mt-3 text-sm text-slate-400">Belum ada data kabinet sebelumnya. Tambahkan data pada variabel <span class="font-mono text-miningSoft">previousCabinets</span> di script.js.</p>
+      </div>
+    </section>
+
+    <!-- Sejarah Detail Kabinet -->
+    <section x-show="currentCabinet()" x-cloak class="page-enter space-y-6">
+      <button type="button" @click.prevent="navigate('sejarah')" class="inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition hover:text-miningSoft">
+        <i data-lucide="arrow-left" class="h-4 w-4"></i>
+        <span>Kembali ke Sejarah</span>
+      </button>
+
+      <article class="overflow-hidden rounded-2xl border border-line bg-panel shadow-glow">
+        <div class="grid gap-6 p-6 sm:p-8 lg:grid-cols-12">
+          <div class="lg:col-span-4">
+            <div class="flex aspect-square items-center justify-center overflow-hidden rounded-2xl border border-mining/20 bg-gradient-to-br from-panel2 to-base">
+              <template x-if="currentCabinet()?.logo"><img :src="currentCabinet().logo" :alt="'Logo ' + currentCabinet().name" class="h-full w-full object-cover" /></template>
+              <template x-if="!currentCabinet()?.logo">
+                <div class="text-center">
+                  <div class="mx-auto flex h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-mining/25 bg-base/60"><i data-lucide="image" class="h-11 w-11 text-slate-500"></i></div>
+                  <div class="mt-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Logo Kabinet</div>
+                </div>
+              </template>
+            </div>
+          </div>
+          <div class="lg:col-span-8">
+            <span x-show="currentCabinet()?.period" class="inline-flex items-center gap-1.5 rounded-full border border-mining/25 bg-mining/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-mining"><i data-lucide="calendar-days" class="h-3.5 w-3.5"></i><span x-text="currentCabinet()?.period"></span></span>
+            <h2 class="mt-3 text-2xl font-extrabold text-white sm:text-3xl" x-text="currentCabinet()?.name"></h2>
+            <div class="mt-6">
+              <div class="mb-2 flex items-center gap-2 text-mining">
+                <i data-lucide="eye" class="h-5 w-5"></i>
+                <h3 class="font-semibold text-white">Visi</h3>
+              </div>
+              <p class="border-l-2 border-mining/50 pl-4 text-sm leading-7 text-slate-200" x-text="currentCabinet()?.vision || 'Visi kabinet ini belum diisi.'"></p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="rounded-2xl border border-line bg-panel p-6 sm:p-8">
+        <div class="mb-5 flex items-center gap-3">
+          <div class="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-mining/25 bg-base">
+            <i data-lucide="flag" class="h-6 w-6 text-mining"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold uppercase tracking-[0.2em] text-miningSoft">Misi</div>
+            <h3 class="text-xl font-bold text-white" x-text="'Misi ' + (currentCabinet()?.name || '')"></h3>
+          </div>
+        </div>
+        <ol class="space-y-3">
+          <template x-for="(misi, idx) in (currentCabinet() ? currentCabinet().missions : [])" :key="'misi-' + idx">
+            <li class="flex gap-3 rounded-xl border border-line bg-base/35 p-4">
+              <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-mining/25 bg-mining/10 text-sm font-bold text-mining" x-text="idx + 1"></div>
+              <p class="text-sm leading-6 text-slate-300" x-text="misi"></p>
+            </li>
+          </template>
+        </ol>
+        <p x-show="!currentCabinet()?.missions || !currentCabinet().missions.length" class="rounded-xl border border-dashed border-line p-4 text-center text-sm text-slate-500">Misi kabinet ini belum diisi.</p>
+      </article>
+    </section>
+    <!-- Program Kerja -->
+    <section x-show="current === 'program-kerja'" x-cloak class="page-enter space-y-8">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 75% 30%, rgba(245,158,11,.28), transparent 30%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,34px 34px,34px 34px"></div>
+        <div class="absolute inset-0 bg-base/65"></div>
+        <div class="relative px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+          <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl lg:text-5xl">PROGRAM KERJA</h1>
+          <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">Program kerja per departemen dan divisi HMTP PEP Bandung.</p>
+        </div>
+      </div>
+
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <template x-for="dept in workPrograms" :key="dept.name">
+          <article class="group cursor-pointer rounded-2xl border border-line bg-panel/60 p-5 transition hover:border-mining/30 hover:shadow-glow sm:p-6" role="button" tabindex="0" @click.prevent="navigate('program-kerja/' + deptSlug(dept.name))" @keydown.enter.prevent="navigate('program-kerja/' + deptSlug(dept.name))" @keydown.space.prevent="navigate('program-kerja/' + deptSlug(dept.name))">
+            <div class="flex items-start gap-3">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-mining/20 bg-base">
+                <i :data-lucide="dept.icon || 'network'" class="h-6 w-6 text-mining"></i>
+              </div>
+              <div class="min-w-0">
+                <h3 class="font-bold text-white transition group-hover:text-miningSoft" x-text="dept.name"></h3>
+                <p x-show="dept.focus" class="mt-0.5 text-xs leading-5 text-slate-400" x-text="dept.focus"></p>
+              </div>
+            </div>
+            <div class="mt-4 flex flex-wrap gap-1.5" x-show="dept.divisions && dept.divisions.length">
+              <template x-for="division in dept.divisions" :key="dept.name + '-chip-' + division.name">
+                <span class="rounded-full border border-line bg-base/50 px-2.5 py-1 text-[11px] text-slate-300" x-text="division.name"></span>
+              </template>
+            </div>
+            <div class="mt-4 flex items-center justify-between gap-3 border-t border-line pt-4">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                <span x-show="workDeptCounts(dept).divisions" x-text="workDeptCounts(dept).divisions + ' Divisi'"></span>
+                <span x-text="workDeptCounts(dept).programs + ' Program Kerja'"></span>
+              </div>
+              <span class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-mining/25 bg-mining/10 px-3 py-1.5 text-xs font-semibold text-miningSoft transition group-hover:bg-mining group-hover:text-base">Lihat <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i></span>
+            </div>
+          </article>
+        </template>
+      </div>
+
+      <div x-show="!workPrograms.length" class="rounded-2xl border border-dashed border-line bg-panel p-10 text-center">
+        <i data-lucide="clipboard-list" class="mx-auto h-10 w-10 text-slate-600"></i>
+        <p class="mt-3 text-sm text-slate-400">Belum ada data program kerja. Tambahkan data pada variabel <span class="font-mono text-miningSoft">workPrograms</span> di script.js.</p>
+      </div>
+    </section>
+
+    <!-- Program Kerja Detail Departemen -->
+    <section x-show="currentWorkDept()" x-cloak class="page-enter space-y-6">
+      <button type="button" @click.prevent="navigate('program-kerja')" class="inline-flex items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-mining/30 hover:text-white">
+        <i data-lucide="arrow-left" class="h-4 w-4 text-mining"></i>
+        <span>Kembali ke Program Kerja</span>
+      </button>
+
+      <article class="rounded-2xl border border-line bg-panel p-6 shadow-glow sm:p-8">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+          <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-mining/20 bg-base">
+            <i :data-lucide="currentWorkDept()?.icon || 'network'" class="h-8 w-8 text-mining"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-2xl font-extrabold leading-tight text-white sm:text-3xl" x-text="currentWorkDept()?.name"></h1>
+            <p x-show="currentWorkDept()?.focus" class="mt-1 text-sm text-slate-400" x-text="currentWorkDept()?.focus"></p>
+            <div class="mt-3 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-wide text-slate-300">
+              <span x-show="workDeptCounts(currentWorkDept()).divisions" class="rounded-full border border-mining/25 bg-mining/10 px-2.5 py-1 text-miningSoft" x-text="workDeptCounts(currentWorkDept()).divisions + ' Divisi'"></span>
+              <span class="rounded-full border border-line bg-base/50 px-2.5 py-1" x-text="workDeptCounts(currentWorkDept()).programs + ' Program Kerja'"></span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="space-y-4">
+        <template x-for="division in (currentWorkDept() ? (currentWorkDept().divisions || []) : [])" :key="(currentWorkDept()?.name || '') + '-' + division.name">
+          <div class="rounded-xl border border-line bg-panel/60 p-5">
+            <div class="mb-4 flex items-center gap-3">
+              <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-mining/20 bg-base">
+                <i :data-lucide="division.icon || 'clipboard-list'" class="h-5 w-5 text-mining"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-white" x-text="division.name"></h4>
+                <p x-show="division.description" class="text-xs text-slate-400" x-text="division.description"></p>
+              </div>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <template x-for="(program, pIdx) in division.programs" :key="(currentWorkDept()?.name || '') + division.name + '-' + pIdx">
+                <article class="group flex flex-col overflow-hidden rounded-xl border border-line bg-panel/60 transition hover:border-mining/25">
+                  <div class="relative flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-panel2 to-base p-2 sm:p-3">
+                    <template x-if="typeof program === 'object' && program.image"><img :src="program.image" :alt="program.title" loading="lazy" decoding="async" class="w-full max-h-[26rem] object-contain" /></template>
+                    <template x-if="!(typeof program === 'object' && program.image)"><i data-lucide="image" class="h-9 w-9 text-slate-600"></i></template>
+                    <span class="absolute left-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-md border border-mining/25 bg-base/80 text-xs font-bold text-mining backdrop-blur" x-text="pIdx + 1"></span>
+                  </div>
+                  <div class="p-4">
+                    <h5 class="font-bold text-white" x-text="typeof program === 'string' ? program : (program.title || '')"></h5>
+                    <p x-show="typeof program === 'object' && (program.desc || program.description)" class="mt-1 text-xs leading-5 text-slate-400" x-text="typeof program === 'object' ? (program.desc || program.description || '') : ''"></p>
+                  </div>
+                </article>
+              </template>
+            </div>
+            <p x-show="!division.programs || !division.programs.length" class="rounded-lg border border-dashed border-line p-4 text-center text-sm text-slate-500">Program kerja divisi ini belum ditambahkan.</p>
+          </div>
+        </template>
+
+        <div x-show="currentWorkDept()?.programs && currentWorkDept().programs.length" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <template x-for="(program, pIdx) in (currentWorkDept() ? (currentWorkDept().programs || []) : [])" :key="(currentWorkDept()?.name || '') + '-program-' + pIdx">
+            <article class="group flex flex-col overflow-hidden rounded-xl border border-line bg-panel/60 transition hover:border-mining/25">
+              <div class="relative flex flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-panel2 to-base p-2 sm:p-3">
+                <template x-if="typeof program === 'object' && program.image"><img :src="program.image" :alt="program.title" loading="lazy" decoding="async" class="w-full max-h-[26rem] object-contain" /></template>
+                <template x-if="!(typeof program === 'object' && program.image)"><i data-lucide="image" class="h-9 w-9 text-slate-600"></i></template>
+                <span class="absolute left-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-md border border-mining/25 bg-base/80 text-xs font-bold text-mining backdrop-blur" x-text="pIdx + 1"></span>
+              </div>
+              <div class="p-4">
+                <h5 class="font-bold text-white" x-text="typeof program === 'string' ? program : (program.title || '')"></h5>
+                <p x-show="typeof program === 'object' && (program.desc || program.description)" class="mt-1 text-xs leading-5 text-slate-400" x-text="typeof program === 'object' ? (program.desc || program.description || '') : ''"></p>
+              </div>
+            </article>
+          </template>
+        </div>
+
+        <p x-show="currentWorkDept() && (!currentWorkDept().divisions || !currentWorkDept().divisions.length) && (!currentWorkDept().programs || !currentWorkDept().programs.length)" class="rounded-xl border border-dashed border-line p-4 text-center text-sm text-slate-500">Program kerja departemen ini belum ditambahkan.</p>
+      </div>
+    </section>
+
+    <!-- Updates -->
+    <section x-show="(current === 'updates' || current === 'kegiatan') && !readingUpdate" x-cloak class="page-enter space-y-6">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 75% 30%, rgba(245,158,11,.28), transparent 30%), linear-gradient(rgba(35,41,58,.45) 1px, transparent 1px), linear-gradient(90deg, rgba(35,41,58,.45) 1px, transparent 1px); background-size:auto,34px 34px,34px 34px"></div>
+        <div class="absolute inset-0 bg-base/65"></div>
+        <div class="relative px-6 py-14 text-center sm:px-10 sm:py-16">
+          <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+          <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl lg:text-5xl">UPDATES</h1>
+          <p class="mx-auto mt-3 max-w-2xl text-sm text-slate-300 sm:text-base">Berita, event, prestasi, dan kajian HMTP PEP Bandung.</p>
+        </div>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-12 lg:items-start">
+        <div class="space-y-4 lg:col-span-8">
+          <div x-show="fetchError" class="rounded-xl border border-red-500/30 bg-red-500/10 p-4 text-sm text-red-300">
+            <div class="flex items-start gap-2">
+              <i data-lucide="triangle-alert" class="mt-0.5 h-4 w-4 shrink-0"></i>
+              <span x-text="fetchError"></span>
+            </div>
+          </div>
+          <template x-for="item in filteredUpdates.slice(0, updatesShown)" :key="item.slug || item.title">
+            <article class="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-mining/25 hover:shadow-glow sm:flex-row" role="button" tabindex="0" @click="openArticle(item)" @keydown.enter.prevent="openArticle(item)">
+              <div class="relative flex aspect-[16/10] shrink-0 items-center justify-center overflow-hidden bg-gradient-to-br from-panel2 via-base to-mining/10 sm:aspect-auto sm:w-56">
+                <div class="absolute inset-0 opacity-25" style="background-image:linear-gradient(rgba(35,41,58,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(35,41,58,.5) 1px,transparent 1px);background-size:22px 22px"></div>
+                <i :data-lucide="item.icon || 'newspaper'" class="relative h-10 w-10 text-mining/40 transition duration-300 group-hover:scale-110 group-hover:text-mining"></i>
+                <template x-if="item.image">
+                  <img :src="item.image" :alt="item.title" class="absolute inset-0 h-full w-full object-cover object-center" @error="$el.remove()" />
+                </template>
+              </div>
+              <div class="flex min-w-0 flex-1 flex-col p-5">
+                <div class="mb-2 flex flex-wrap items-center gap-2">
+                  <span class="inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide" :class="categoryBadgeClass(item.category || item.tag)" x-text="item.category || item.tag"></span>
+                  <span class="inline-flex items-center gap-1.5 text-xs text-slate-500"><i data-lucide="calendar" class="h-3.5 w-3.5 text-mining/70"></i><span x-text="item.date"></span></span>
+                </div>
+                <h3 class="text-lg font-bold leading-snug text-white transition group-hover:text-miningSoft" x-text="item.title"></h3>
+                <p class="mt-2 line-clamp-3 text-sm leading-6 text-slate-400" x-text="item.summary"></p>
+                <button type="button" @click.stop="openArticle(item)" class="mt-4 inline-flex items-center gap-2 self-start rounded-lg border border-mining/25 bg-mining/10 px-4 py-2 text-sm font-semibold text-miningSoft transition hover:bg-mining hover:text-base">
+                  <span>BACA SELENGKAPNYA</span>
+                  <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                </button>
+              </div>
+            </article>
+          </template>
+
+          <div x-show="!filteredUpdates.length" class="rounded-2xl border border-line bg-panel p-8 text-center">
+            <p class="text-sm text-slate-400">Belum ada artikel untuk kategori ini.</p>
+          </div>
+
+          <button x-show="updatesShown < filteredUpdates.length" type="button" @click="loadMoreUpdates()" class="flex w-full items-center justify-center gap-2 rounded-xl border border-line bg-panel px-4 py-3.5 text-sm font-semibold text-slate-200 transition hover:border-mining/30 hover:bg-panel2 hover:text-white">
+            <i data-lucide="plus" class="h-4 w-4 text-mining"></i>
+            <span>Muat Lainnya</span>
+          </button>
+        </div>
+
+        <aside class="lg:col-span-4 lg:sticky lg:top-24">
+          <div class="rounded-2xl border border-line bg-panel p-5">
+            <h3 class="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-200">
+              <i data-lucide="layout-grid" class="h-4 w-4 text-mining"></i>
+              Kategori
+            </h3>
+            <div class="mt-4 space-y-1.5">
+              <template x-for="cat in updateCategories" :key="cat">
+                <button type="button" @click="setUpdateCategory(cat)" class="flex w-full items-center justify-between rounded-lg border px-3 py-2.5 text-left text-sm transition" :class="updateCategory === cat ? 'border-mining/35 bg-mining/10 text-mining' : 'border-transparent text-slate-400 hover:border-line hover:bg-base/40 hover:text-slate-200'">
+                  <span x-text="cat"></span>
+                  <span class="rounded-full px-2 py-0.5 text-[11px]" :class="updateCategory === cat ? 'bg-mining/15 text-miningSoft' : 'bg-base/60 text-slate-500'" x-text="cat === 'Semua' ? updates.length : updates.filter(function(u){return (u.category||u.tag)===cat}).length"></span>
+                </button>
+              </template>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Updates Read Mode -->
+    <section x-show="(current === 'updates' || current === 'kegiatan') && readingUpdate" x-cloak class="page-enter space-y-8">
+      <div class="relative overflow-hidden rounded-2xl border border-line shadow-glow">
+        <div class="absolute inset-0 bg-gradient-to-br from-panel2 via-base to-[#1a1206]"></div>
+        <div class="absolute inset-0 bg-base/65"></div>
+        <div class="relative px-6 py-12 text-center sm:px-10">
+          <div class="mx-auto mb-3 h-1 w-16 rounded-full bg-mining"></div>
+          <h1 class="text-3xl font-extrabold tracking-[0.08em] text-white sm:text-4xl">UPDATES</h1>
+        </div>
+      </div>
+
+      <article class="mx-auto max-w-4xl rounded-2xl border border-line bg-panel p-6 shadow-glow sm:p-8 lg:p-10">
+        <button type="button" @click="closeArticle()" class="mb-6 inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition hover:text-miningSoft">
+          <i data-lucide="arrow-left" class="h-4 w-4"></i>
+          <span>Kembali ke daftar</span>
+        </button>
+        <span class="inline-flex rounded-full border px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide" :class="categoryBadgeClass(readingUpdate?.category || readingUpdate?.tag)" x-text="readingUpdate?.category || readingUpdate?.tag"></span>
+        <h2 class="mt-4 text-2xl font-extrabold leading-tight text-white sm:text-3xl lg:text-4xl" x-text="readingUpdate?.title"></h2>
+        <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line pb-5 text-sm text-slate-400">
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="user-round" class="h-4 w-4 text-mining/70"></i><span x-text="readingUpdate?.author || 'Tim Redaksi HMTP'"></span></span>
+          <span class="inline-flex items-center gap-1.5"><i data-lucide="calendar-days" class="h-4 w-4 text-mining/70"></i><span x-text="readingUpdate?.date"></span></span>
+        </div>
+
+        <template x-if="readingUpdate?.image">
+          <div class="mt-6 aspect-[16/9] overflow-hidden rounded-xl border border-line bg-base/40 sm:max-h-[420px]">
+            <img :src="readingUpdate.image" :alt="readingUpdate.title" class="h-full w-full object-cover object-center" @error="readingUpdate && (readingUpdate.image = '')" />
+          </div>
+        </template>
+        <template x-if="!readingUpdate?.image">
+          <div class="mt-6 flex aspect-[16/9] items-center justify-center rounded-xl border border-dashed border-line bg-base/40">
+            <i :data-lucide="readingUpdate?.icon || 'newspaper'" class="h-10 w-10 text-mining/40"></i>
+          </div>
+        </template>
+
+        <div class="mt-8 space-y-5 text-sm leading-7 text-white sm:text-[15px]">
+          <template x-for="(para, i) in articleBody(readingUpdate)" :key="'p-'+i">
+            <p x-text="para"></p>
+          </template>
+        </div>
+
+        <div class="mt-10 border-t border-line pt-6">
+          <div class="mb-3 text-sm font-semibold text-slate-200">Bagikan artikel</div>
+          <div class="flex flex-wrap gap-2">
+            <a :href="shareUrl('facebook', readingUpdate)" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border border-line bg-base/50 px-3 py-2 text-sm text-slate-300 transition hover:border-[#1877F2]/40 hover:text-[#1877F2]"><i data-lucide="facebook" class="h-4 w-4"></i><span>Facebook</span></a>
+            <a :href="shareUrl('x', readingUpdate)" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border border-line bg-base/50 px-3 py-2 text-sm text-slate-300 transition hover:border-slate-400/40 hover:text-white"><i data-lucide="twitter" class="h-4 w-4"></i><span>X</span></a>
+            <a :href="shareUrl('whatsapp', readingUpdate)" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border border-line bg-base/50 px-3 py-2 text-sm text-slate-300 transition hover:border-[#25D366]/40 hover:text-[#25D366]"><i data-lucide="message-circle" class="h-4 w-4"></i><span>WhatsApp</span></a>
+            <a :href="shareUrl('telegram', readingUpdate)" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border border-line bg-base/50 px-3 py-2 text-sm text-slate-300 transition hover:border-[#229ED9]/40 hover:text-[#229ED9]"><i data-lucide="send" class="h-4 w-4"></i><span>Telegram</span></a>
+            <a :href="shareUrl('linkedin', readingUpdate)" target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-lg border border-line bg-base/50 px-3 py-2 text-sm text-slate-300 transition hover:border-[#0A66C2]/40 hover:text-[#0A66C2]"><i data-lucide="linkedin" class="h-4 w-4"></i><span>LinkedIn</span></a>
+          </div>
+        </div>
+      </article>
+
+      <div class="mx-auto max-w-4xl space-y-4">
+        <h3 class="text-xl font-bold text-white">Update Terkait</h3>
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <template x-for="rel in relatedUpdates(readingUpdate)" :key="'rel-'+rel.slug">
+            <article class="group cursor-pointer overflow-hidden rounded-2xl border border-line bg-panel transition hover:border-mining/25" @click="openArticle(rel)">
+              <div class="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-panel2 to-base">
+                <i :data-lucide="rel.icon || 'newspaper'" class="absolute inset-0 m-auto h-10 w-10 text-mining/40"></i>
+                <template x-if="rel.image">
+                  <img :src="rel.image" :alt="rel.title" class="absolute inset-0 h-full w-full object-cover" @error="$el.remove()" />
+                </template>
+              </div>
+              <div class="p-4">
+                <span class="inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide" :class="categoryBadgeClass(rel.category)" x-text="rel.category"></span>
+                <h4 class="mt-2 text-sm font-semibold leading-snug text-white group-hover:text-miningSoft" x-text="rel.title"></h4>
+                <p class="mt-1 text-xs text-slate-500" x-text="rel.date"></p>
+              </div>
+            </article>
+          </template>
+        </div>
+      </div>
+    </section>
+
+    <!-- Galeri -->
+    <section x-show="current === 'galeri'" x-cloak class="page-enter space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl">Galeri</h2>
+        <p class="mt-2 text-slate-400">Dokumentasi visual kegiatan (placeholder).</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <template x-for="item in gallery" :key="item.title">
+          <figure class="group overflow-hidden rounded-xl border border-line bg-panel">
+            <div class="flex aspect-[16/10] items-center justify-center bg-gradient-to-br from-panel2 to-base">
+              <i :data-lucide="item.icon" class="h-10 w-10 text-mining/70 transition group-hover:scale-110 group-hover:text-mining"></i>
+            </div>
+            <figcaption class="border-t border-line px-4 py-3">
+              <div class="text-sm font-medium text-white" x-text="item.title"></div>
+              <div class="text-xs text-slate-400" x-text="item.note"></div>
+            </figcaption>
+          </figure>
+        </template>
+      </div>
+    </section>
+
+    <!-- Kontak -->
+    <section x-show="current === 'kontak'" x-cloak class="page-enter space-y-6">
+      <div>
+        <div class="mb-2 inline-flex items-center gap-2 rounded-full border border-mining/25 bg-mining/10 px-3 py-1 text-xs font-medium text-miningSoft">
+          <i data-lucide="messages-square" class="h-3.5 w-3.5"></i>
+          <span>Hubungi Kami</span>
+        </div>
+        <h2 class="text-2xl font-bold text-white sm:text-3xl">Kontak HMTP</h2>
+        <p class="mt-2 text-slate-400">Sampaikan pertanyaan, kolaborasi, atau aspirasi kepada HMTP PEP Bandung.</p>
+      </div>
+
+      <div class="space-y-4">
+          <div class="rounded-2xl border border-line bg-panel p-5">
+            <h3 class="mb-4 flex items-center gap-2 font-semibold text-white">
+              <i data-lucide="contact" class="h-5 w-5 text-mining"></i>
+              Info Kontak
+            </h3>
+            <div class="space-y-3">
+              <template x-for="c in contacts" :key="c.label">
+                <div class="flex items-start gap-3 rounded-xl border border-line bg-base/35 p-4">
+                   <div class="rounded-lg border border-mining/20 bg-panel p-2.5">
+                     <template x-if="c.image"><img :src="c.image" :alt="c.label" class="h-4 w-4" /></template>
+                     <template x-if="!c.image"><i :data-lucide="c.icon" class="h-4 w-4 text-mining"></i></template>
+                   </div>
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-semibold uppercase tracking-wide text-slate-500" x-text="c.label"></div>
+                    <template x-if="c.href">
+                      <a :href="c.href" class="mt-0.5 block break-words text-sm text-slate-200 transition hover:text-miningSoft" x-text="c.value"></a>
+                    </template>
+                    <template x-if="!c.href">
+                      <div class="mt-0.5 text-sm text-slate-200" x-text="c.value"></div>
+                    </template>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="overflow-hidden rounded-2xl border border-line bg-panel">
+            <div class="flex items-center justify-between border-b border-line px-5 py-4">
+              <h3 class="flex items-center gap-2 font-semibold text-white">
+                <i data-lucide="map-pinned" class="h-5 w-5 text-mining"></i>
+                Lokasi Kampus
+              </h3>
+              <a href="https://www.google.com/maps/search/?api=1&query=Politeknik+Energi+dan+Pertambangan+Bandung" target="_blank" rel="noopener" class="text-xs font-medium text-miningSoft hover:text-mining">Buka Maps</a>
+            </div>
+            <div class="relative">
+              <iframe
+                title="Peta lokasi PEP Bandung"
+                src="https://www.google.com/maps?q=Politeknik+Energi+dan+Pertambangan+Bandung&output=embed"
+                class="h-64 w-full border-0 grayscale-[25%] contrast-110"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+              ></iframe>
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-panel to-transparent"></div>
+            </div>
+            <div class="px-5 py-3 text-xs text-slate-400">Politeknik Energi dan Pertambangan (PEP) Bandung, Jawa Barat.</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 404 SPA -->
+    <section x-show="!knownRoutes.includes(current)" x-cloak class="page-enter">
+      <div class="rounded-xl border border-line bg-panel p-8 text-center">
+        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg border border-mining/20 bg-base">
+          <i data-lucide="triangle-alert" class="h-5 w-5 text-mining"></i>
+        </div>
+        <h2 class="text-xl font-semibold text-white">Halaman tidak ditemukan</h2>
+        <p class="mt-2 text-sm text-slate-400">Rute SPA tidak dikenali.</p>
+        <a href="#/beranda" @click.prevent="navigate('beranda')" class="mt-5 inline-flex items-center gap-2 rounded-lg bg-mining px-4 py-2 text-sm font-semibold text-base hover:bg-miningSoft">
+          Kembali ke Beranda
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <div
+    x-show="selectedEvent"
+    x-cloak
+    x-transition.opacity.duration.200ms
+    @keydown.escape.window="closeEvent()"
+    class="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6"
+    aria-live="polite"
+  >
+    <button type="button" class="absolute inset-0 bg-base/80 backdrop-blur-sm" @click="closeEvent()" aria-label="Tutup detail acara"></button>
+    <article
+      x-show="selectedEvent"
+      x-transition:enter="transition ease-out duration-200"
+      x-transition:enter-start="opacity-0 translate-y-3 scale-[.98]"
+      x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+      x-transition:leave="transition ease-in duration-150"
+      x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+      x-transition:leave-end="opacity-0 translate-y-3 scale-[.98]"
+      class="relative z-10 w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-panel shadow-glow"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="selectedEvent ? selectedEvent.title : 'Detail acara'"
+    >
+      <div class="relative bg-gradient-to-r from-red-700 via-orange-600 to-amber-500 px-6 py-10 sm:px-8">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,.18),transparent_35%)]"></div>
+        <button type="button" @click="closeEvent()" class="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 bg-black/20 text-white transition hover:bg-black/35" aria-label="Tutup">
+          <i data-lucide="x" class="h-4 w-4"></i>
+        </button>
+        <div class="relative">
+          <div class="mb-2 inline-flex rounded-full border border-white/20 bg-black/15 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-white/90" x-text="selectedEvent?.tag"></div>
+          <h3 class="text-3xl font-extrabold italic tracking-wide text-white drop-shadow sm:text-4xl" style="font-family:Georgia,'Times New Roman',serif" x-text="selectedEvent?.title"></h3>
+          <p class="mt-2 text-sm text-white/80" x-text="selectedEvent?.date"></p>
+        </div>
+      </div>
+      <div class="p-6 sm:p-8">
+        <p class="text-sm leading-7 text-slate-300" x-text="selectedEvent?.detail || selectedEvent?.desc"></p>
+        <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+          <span class="text-xs text-slate-500">Detail event — tampilan SPA (tanpa reload halaman).</span>
+          <button type="button" @click="closeEvent()" class="inline-flex items-center gap-2 rounded-lg bg-mining px-4 py-2.5 text-sm font-semibold text-base transition hover:bg-miningSoft">
+            <span>Tutup</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <footer class="border-t border-line bg-[#07090D]">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5">
+          <div class="flex items-center gap-3">
+            <div class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-xl border border-mining/30 bg-panel">
+              <img src="logo.png" alt="Logo HMTP PEP Bandung" class="h-full w-full object-contain p-1" />
+            </div>
+            <div>
+              <div class="font-semibold text-white">HMTP PEP Bandung</div>
+              <div class="text-xs text-slate-500">Himpunan Mahasiswa Teknologi Pertambangan</div>
+            </div>
+          </div>
+          <p class="mt-4 max-w-sm text-sm leading-6 text-slate-400">Organisasi kemahasiswaan yang berfokus pada keilmuan pertambangan, kepemimpinan, keselamatan kerja, dan kontribusi sosial.</p>
+        </div>
+        <div class="grid gap-8 sm:grid-cols-2 lg:col-span-7">
+          <div>
+            <h3 class="text-sm font-semibold uppercase tracking-[0.16em] text-slate-200">Tautan Cepat</h3>
+            <ul class="mt-4 space-y-3 text-sm">
+              <li><a href="#/profil" @click.prevent="navigate('profil')" class="inline-flex items-center gap-2 text-slate-400 transition hover:text-miningSoft"><i data-lucide="chevron-right" class="h-4 w-4 text-mining/70"></i><span>Profil</span></a></li>
+              <li><a href="#/program-kerja" @click.prevent="navigate('program-kerja')" class="inline-flex items-center gap-2 text-slate-400 transition hover:text-miningSoft"><i data-lucide="chevron-right" class="h-4 w-4 text-mining/70"></i><span>Program Kerja</span></a></li>
+              <li><a href="#/identitas" @click.prevent="navigate('identitas')" class="inline-flex items-center gap-2 text-slate-400 transition hover:text-miningSoft"><i data-lucide="chevron-right" class="h-4 w-4 text-mining/70"></i><span>Identitas</span></a></li>
+              <li><a href="#/sejarah" @click.prevent="navigate('sejarah')" class="inline-flex items-center gap-2 text-slate-400 transition hover:text-miningSoft"><i data-lucide="chevron-right" class="h-4 w-4 text-mining/70"></i><span>Sejarah Kabinet</span></a></li>
+              <li><a href="#/struktur-kepengurusan" @click.prevent="navigate('struktur-kepengurusan')" class="inline-flex items-center gap-2 text-slate-400 transition hover:text-miningSoft"><i data-lucide="chevron-right" class="h-4 w-4 text-mining/70"></i><span>Struktur Kepengurusan</span></a></li>
+              <li><a href="#/updates" @click.prevent="navigate('updates')" class="inline-flex items-center gap-2 text-slate-400 transition hover:text-miningSoft"><i data-lucide="chevron-right" class="h-4 w-4 text-mining/70"></i><span>Akademik & Updates</span></a></li>
+              <li><a href="#/kontak" @click.prevent="navigate('kontak')" class="inline-flex items-center gap-2 text-slate-400 transition hover:text-miningSoft"><i data-lucide="chevron-right" class="h-4 w-4 text-mining/70"></i><span>Kontak</span></a></li>
+            </ul>
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold uppercase tracking-[0.16em] text-slate-200">Kontak Sekretariat</h3>
+            <ul class="mt-4 space-y-3 text-sm text-slate-400">
+              <li class="flex items-start gap-3">
+                <i data-lucide="map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-mining"></i>
+                <span>Sekretariat HMTP, Politeknik Energi dan Pertambangan (PEP) Bandung, Jawa Barat</span>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="mail" class="h-4 w-4 shrink-0 text-mining"></i>
+                <a href="mailto:hmtp.pepb@gmail.com" class="transition hover:text-miningSoft">hmtp.pepb@gmail.com</a>
+              </li>
+              <li class="flex items-center gap-3">
+                <i data-lucide="phone" class="h-4 w-4 shrink-0 text-mining"></i>
+                <a href="tel:+6281234567890" class="transition hover:text-miningSoft">+62 812-3456-7890</a>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="mt-10 flex flex-col gap-2 border-t border-line/80 pt-6 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+        <p>&copy; <span x-text="new Date().getFullYear()"></span> HMTP PEP Bandung. All rights reserved.</p>
+        <p>SPA berbasis hash routing — tanpa reload browser.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
